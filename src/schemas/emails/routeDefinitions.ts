@@ -37,7 +37,7 @@ export const getEmailsRoute = createRoute({
 					schema: domainErrorResponseSchema,
 				},
 			},
-			description: "Domain not supported - returns list of supported domains",
+			description: "Domain not supported - returns the supported master domains",
 		},
 		400: {
 			content: {
@@ -50,7 +50,8 @@ export const getEmailsRoute = createRoute({
 	},
 	tags: ["Emails"],
 	summary: "Get emails",
-	description: "Retrieve all emails for a specific email address with pagination.",
+	description:
+		"Retrieve emails for a specific inbox address with pagination. Inbox addresses may use a supported master domain or one of its configured subdomains.",
 });
 
 // Get emails count route
@@ -75,7 +76,7 @@ export const getEmailsCountRoute = createRoute({
 					schema: domainErrorResponseSchema,
 				},
 			},
-			description: "Domain not supported - returns list of supported domains",
+			description: "Domain not supported - returns the supported master domains",
 		},
 		400: {
 			content: {
@@ -88,7 +89,8 @@ export const getEmailsCountRoute = createRoute({
 	},
 	tags: ["Emails"],
 	summary: "Get email count",
-	description: "Retrieve the total number of emails for a specific email address.",
+	description:
+		"Retrieve the total number of emails for a specific inbox address. Inbox addresses may use a supported master domain or one of its configured subdomains.",
 });
 
 // Delete emails route
@@ -118,7 +120,8 @@ export const deleteEmailsRoute = createRoute({
 	},
 	tags: ["Emails"],
 	summary: "Delete all emails",
-	description: "Delete all emails associated with the specified email address",
+	description:
+		"Delete all emails associated with the specified inbox address. The inbox address may use a supported master domain directly or one of its configured subdomains.",
 });
 
 // Get single email route
@@ -208,10 +211,11 @@ export const getDomainsRoute = createRoute({
 					schema: domainsSuccessResponseSchema,
 				},
 			},
-			description: "List of all supported email domains",
+			description: "List of selectable supported master domains used by the UI",
 		},
 	},
 	tags: ["Domains"],
-	summary: "Get supported domains",
-	description: "Retrieve a list of all supported email domains",
+	summary: "Get master domains",
+	description:
+		"Retrieve the selectable master domains used by the UI when generating inbox addresses.",
 });

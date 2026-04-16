@@ -3,7 +3,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 
 // Configuration imports
 import { CACHE } from "@/config/constants";
-import { DOMAINS_SET } from "@/config/domains";
+import { MASTER_DOMAINS } from "@/config/domains";
 
 // Database imports
 import { createDatabaseService } from "@/database";
@@ -24,13 +24,18 @@ import { validateEmailDomain } from "@/utils/validation";
 
 const emailRoutes = new OpenAPIHono<{ Bindings: CloudflareBindings }>();
 
+function getDomainValidationError(emailAddress: string) {
+	const domainValidation = validateEmailDomain(emailAddress);
+	return domainValidation.valid ? null : domainValidation.error;
+}
+
 // @ts-ignore - OpenAPI route handler type mismatch with error response status codes
 emailRoutes.openapi(getEmailsRoute, async (c) => {
 	const { emailAddress } = c.req.valid("param");
 	const { limit, offset } = c.req.valid("query");
 
-	const domainValidation = validateEmailDomain(emailAddress);
-	if (!domainValidation.valid) return c.json(domainValidation.error, 404);
+	const domainValidationError = getDomainValidationError(emailAddress);
+	if (domainValidationError) return c.json(domainValidationError, 404);
 
 	const dbService = createDatabaseService(c.env.D1);
 	const { results, error } = await dbService.getEmailsByRecipient(emailAddress, limit, offset);
@@ -43,8 +48,8 @@ emailRoutes.openapi(getEmailsRoute, async (c) => {
 emailRoutes.openapi(getEmailsCountRoute, async (c) => {
 	const { emailAddress } = c.req.valid("param");
 
-	const domainValidation = validateEmailDomain(emailAddress);
-	if (!domainValidation.valid) return c.json(domainValidation.error, 404);
+	const domainValidationError = getDomainValidationError(emailAddress);
+	if (domainValidationError) return c.json(domainValidationError, 404);
 
 	const dbService = createDatabaseService(c.env.D1);
 	const { count, error } = await dbService.countEmailsByRecipient(emailAddress);
@@ -57,8 +62,8 @@ emailRoutes.openapi(getEmailsCountRoute, async (c) => {
 emailRoutes.openapi(deleteEmailsRoute, async (c) => {
 	const { emailAddress } = c.req.valid("param");
 
-	const domainValidation = validateEmailDomain(emailAddress);
-	if (!domainValidation.valid) return c.json(domainValidation.error, 404);
+	const domainValidationError = getDomainValidationError(emailAddress);
+	if (domainValidationError) return c.json(domainValidationError, 404);
 
 	const dbService = createDatabaseService(c.env.D1);
 	const { meta, error } = await dbService.deleteEmailsByRecipient(emailAddress);
@@ -93,8 +98,8 @@ emailRoutes.openapi(deleteEmailRoute, async (c) => {
 
 emailRoutes.openapi(getDomainsRoute, async (c) => {
 	c.header("Cache-Control", `public, max-age=${CACHE.DOMAINS_TTL}`);
-	c.header("ETag", `"domains-${DOMAINS_SET.size}"`);
-	return c.json(OK(Array.from(DOMAINS_SET)));
+	c.header("ETag", `"domains-${MASTER_DOMAINS.length}"`);
+	return c.json(OK(MASTER_DOMAINS));
 });
 
 export default emailRoutes;

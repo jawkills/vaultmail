@@ -1,7 +1,7 @@
 import { swaggerUI } from "@hono/swagger-ui";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
-import { DOMAINS_SET } from "@/config/domains";
+import { MASTER_DOMAINS } from "@/config/domains";
 
 export function setupDocumentation(app: OpenAPIHono<{ Bindings: CloudflareBindings }>) {
 	// OpenAPI Documentation
@@ -15,6 +15,8 @@ export function setupDocumentation(app: OpenAPIHono<{ Bindings: CloudflareBindin
 
 A simple and fast temporary email service that allows you to receive emails without registration.
 
+Inbox addresses may use either a supported master domain directly or one of its configured subdomains.
+
 ## Features
 - Receive emails on temporary addresses
 - Multiple supported domains
@@ -27,11 +29,9 @@ A simple and fast temporary email service that allows you to receive emails with
 - **Error responses** include \`success: false\` and an \`error\` object
 - **Validation errors** include \`success: false\` and detailed error information
 
-## Supported Domains
-This API currently supports the following email domains:
-${`\n${Array.from(DOMAINS_SET)
-	.map((domain) => `- ${domain}`)
-	.join("\n")}`}
+## Supported Master Domains
+The UI selects from these master domains when generating inbox addresses:
+${`\n${MASTER_DOMAINS.map((domain) => `- ${domain}`).join("\n")}`}
 
 **Repository**: [github.com/vwh/temp-mail](https://github.com/vwh/temp-mail)  
 **Issues**: [Report bugs or request features](https://github.com/vwh/temp-mail/issues)
@@ -74,7 +74,7 @@ ${`\n${Array.from(DOMAINS_SET)
 
 	// Scalar - Modern documentation
 	app.get(
-		"/",
+		"/docs",
 		Scalar({
 			url: "/openapi.json",
 			theme: "purple",

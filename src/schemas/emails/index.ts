@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import { DOMAINS_SET } from "@/config/domains";
+import { MASTER_DOMAINS } from "@/config/domains";
 
 // Parameter schemas
 export const emailAddressParamSchema = z.object({
@@ -232,8 +232,8 @@ export const domainsSuccessResponseSchema = z
 			example: true,
 		}),
 		result: z.array(z.string()).openapi({
-			description: "A list of supported domains.",
-			example: Array.from(DOMAINS_SET),
+			description: "A list of supported master domains.",
+			example: MASTER_DOMAINS,
 		}),
 	})
 	.openapi("DomainsSuccessResponse");
@@ -256,8 +256,8 @@ export const domainErrorResponseSchema = z
 		}),
 		note: z.object({
 			supported_domains: z.array(z.string()).openapi({
-				description: "A list of supported domains.",
-				example: Array.from(DOMAINS_SET),
+				description: "A list of supported master domains.",
+				example: MASTER_DOMAINS,
 			}),
 		}),
 	})
