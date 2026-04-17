@@ -1,41 +1,17 @@
-# prod
-dist/
+# https://git-scm.com/docs/gitignore
 
-# dev
-.yarn/
-!.yarn/releases
-.vscode/*
-!.vscode/launch.json
-!.vscode/*.code-snippets
-.idea/workspace.xml
-.idea/usage.statistics.xml
-.idea/shelf
+node_modules
 
-# deps
-node_modules/
-.wrangler
-
-# env
+/.cache
+/build
+/dist
+/functions/\[\[path\]\].js.map
+/functions/metafile.*.json
+/functions/version.txt
+/.mf
 .env
-.env.production
+
 .dev.vars
+.wrangler/
 
-# logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# misc
-.DS_Store
-.kilo/
-.sisyphus/
-gomail_neo_brutalism.html
-tempmail.html
-temp-mail.zip
-tsconfig.tsbuildinfo
-.wrangler-dev.err
-.wrangler-local.err
+.react-router/
