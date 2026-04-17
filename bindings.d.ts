@@ -15,5 +15,6 @@ interface Env {
   // https://developers.cloudflare.com/workers/platform/environment-variables/
   CLOUDFLARE_API_TOKEN: string
   CLOUDFLARE_ACCOUNT_ID: string
+  DISPOFLARE_DOMAINS: string
   SENTRY_DSN: string
 }
