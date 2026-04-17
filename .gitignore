@@ -31,3 +31,11 @@ lerna-debug.log*
 
 # misc
 .DS_Store
+.kilo/
+.sisyphus/
+gomail_neo_brutalism.html
+tempmail.html
+temp-mail.zip
+tsconfig.tsbuildinfo
+.wrangler-dev.err
+.wrangler-local.err
