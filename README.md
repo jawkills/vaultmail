@@ -79,6 +79,11 @@ Click the badge above to create a codespace for this repository and start making
 - Run `npm run start` in your terminal to start a development server
 - Open a browser tab at http://localhost:8787/ to see your worker in action
 
+### Cloudflare bindings
+
+- `wrangler.jsonc` uses placeholder values for the `KV_SETTINGS` namespace so the project can validate locally.
+- Before a real deploy, create or reuse a Cloudflare KV namespace and replace both `kv_namespaces[].id` and `kv_namespaces[].preview_id` with your actual namespace IDs.
+
 ## License
 
 This project is licensed under [MIT License](LICENSE).
