@@ -6,13 +6,13 @@
   "observability": {
     "enabled": true,
   },
-	"kv_namespaces": [
-		{
-			"binding": "KV_SETTINGS",
-			"id": "00000000000000000000000000000000",
-			"preview_id": "00000000000000000000000000000000",
-		},
-	],
+  "kv_namespaces": [
+    {
+      "binding": "KV_SETTINGS",
+      "id": "",
+      "preview_id": "",
+    },
+  ],
   "upload_source_maps": true,
   "triggers": {
     "crons": ["0 */12 * * *"],
