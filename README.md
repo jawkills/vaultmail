@@ -1,5 +1,3 @@
-![Dispoflare Illustration](.design/illustration.svg)
-
 # Dispo<em>flare</em>
 
 > 📧 Disposable email addresses on the fly powered by Cloudflare

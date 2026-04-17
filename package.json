@@ -7,6 +7,7 @@
     "build": "react-router build",
     "start": "react-router dev",
     "deploy": "wrangler deploy",
+    "format:check": "prettier --check .",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "typecheck": "react-router typegen && tsc -b",
