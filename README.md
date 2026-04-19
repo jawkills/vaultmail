@@ -1,89 +1,180 @@
-# Dispo<em>flare</em>
+# VaultMail - Private, Serverless Disposable Mail
 
-> 📧 Disposable email addresses on the fly powered by Cloudflare
+![VaultMail Banner](public/readme-banner.png)
 
-## Features
+A premium, privacy-focused disposable email service built with **Next.js** and **MongoDB**. Features real-time inbox updates, custom domain support, and configurable privacy settings.
 
-- ➕ Generate new email addresses at any time (via [Email Router](https://developers.cloudflare.com/email-routing/))
-  - 🔀 Random or user-defined username
-  - 🕵️ Use your own unique domain(s)
-- 📅 Handle expiration dates (via [Cron Triggers](https://developers.cloudflare.com/workers/platform/triggers/cron-triggers/))
-  - ⏲️ Custom deprecation period (via [Email Workers](https://developers.cloudflare.com/email-routing/email-workers/))
-  - 🗃️ Optional archived period with possible remediation
-  - 🗑️ Optional automatic clean up
+![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Next.js](https://img.shields.io/badge/Next.js-15-black) ![MongoDB](https://img.shields.io/badge/MongoDB-47A248)
 
-## About
+## ✨ Features
 
-Dispoflare provides an easy and free way to generate custom disposable email addresses.  
-The app can be seen as an alternative to [Firefox Relay](https://relay.firefox.com/) with custom domains.
+-   **🛡️ Privacy First**: Emails are stored in short-lived MongoDB records with auto-expiry logic.
+-   **⚙️ Configurable Retention**: Users can set email lifespan from **30 minutes** to **1 week**.
+-   **🌐 Custom Domains**: Bring your own domain via Cloudflare or Mailgun (Manage Domains GUI included).
+-   **⚡ Real-time**: Instant email delivery and inbox updates.
+-   **🎨 Premium UI**: Glassmorphism aesthetic, Dark Mode, and responsive mobile design.
+-   **📜 History**: Locally stored history of generated addresses for quick access.
+-   **🔗 Pretty URLs**: Shareable links like `https://app.com/user@domain.com`.
 
-Dispoflare app is levering Cloudflare products to host and manage the service:
+## 🏗️ Architecture
 
-- Email routing: [Cloudflare Email Routing](https://www.cloudflare.com/products/email-routing/)
-- Static hosting: [Cloudflare Pages](https://pages.cloudflare.com/)
-- Backend functions: [Cloudflare Workers](https://workers.cloudflare.com/)
-- Authentication: [Cloudflare Access](https://www.cloudflare.com/products/zero-trust/access/)
+1.  **Incoming Mail**: DNS MX Records point to your email routing service (Cloudflare/Mailgun).
+2.  **Webhook**: The service forwards the raw email to `https://your-app.com/api/webhook`.
+3.  **Processing**: The app parses the email, checks user retention settings, and stores it in **MongoDB**.
+4.  **Frontend**: The Next.js UI polls the API to display emails for the current address.
 
-## Getting started
+## 🚀 Deployment Guide
 
-### Requirements
+### 1. Deploy to Vercel
 
-> [!TIP]
-> Dispoflare is a full-stack app running on top of Cloudflare platform.
+Clone this repository and deploy it to Vercel.
 
-We are of course assuming that you have:
+### 2. Configure Database (MongoDB)
 
-- A Cloudflare account (click [here](https://dash.cloudflare.com/sign-up) if you don't)
-- At least one [zone](https://www.cloudflare.com/learning/dns/glossary/dns-zone/) using Cloudflare.
-  If you don't have a zone, you can use [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/).
+Provision a MongoDB database (MongoDB Atlas or self-hosted) and set the connection string in Vercel:
 
-All the used Cloudflare products offer a [free plan](https://www.cloudflare.com/plans/) that allows to try them for personal or hobby projects.
+*   `MONGODB_URI`
+*   `MONGODB_DB` (optional, defaults to `vaultmail`)
 
-### Deploy
+### 3. Configure Email Forwarding
 
-> [!IMPORTANT]
-> Please pay attention to all the steps involved in the installation process.
+You need a service to receive SMTP traffic and forward it to your app's webhook.
 
-> [!Note]
-> First deployment can be a bit tricky. If you face any problem, don't hesitate to open an issue.
+#### Recommended: Cloudflare Email Workers (Free)
+We include a pre-configured worker in the `worker/` directory.
 
-[![Deploy to Cloudflare Pages](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/LeoColomb/dispoflare)
+1.  **Setup Cloudflare**:
+    *   Add your domain to Cloudflare.
+    *   Enable **Email Routing** in the Cloudflare Dashboard.
 
-- Authorize Workers to use your GitHub account.
-- Enter your **Account ID** (from the previous section) under the `CLOUDFLARE_ACCOUNT_ID` secret.
-- [Create an appropriate account token](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22email_routing_address%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22email_routing_rule%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22zone_settings%22%2C%22type%22%3A%22read%22%7D%5D&name=Dispoflare) (it will redirect you to a token template with all the required permissions pre-configured).  
-  Then enter the **API token** in the form under the `CLOUDFLARE_API_TOKEN` secret.
-- Press **Create and deploy**.
+2.  **Deploy the Worker**:
+    ```bash
+    cd worker
+    npm install
+    # Configure worker environment variables in Cloudflare (or via wrangler)
+    # Required:
+    #   WEBHOOK_URL=https://your-vercel-app.vercel.app/api/webhook
+    # Optional (forward specific domains to a verified Email Routing address):
+    #   FORWARD_DOMAINS=example.com,anotherdomain.com
+    #   FORWARD_EMAIL=verified@yourdomain.com
+    npm run deploy
+    ```
 
-### Access Policy
+3.  **Route Emails**:
+    *   In Cloudflare Email Routing > **Routes**.
+    *   Create a "Catch-All" route.
+    *   Action: `Send to Worker` -> Destination: `dispomail-forwarder` (or whatever you named it).
 
-> [!WARNING]
-> Dispoflare has no user registration.
-> You may need to setup Access Policy in [Cloudflare's Zero Trust](https://one.dash.cloudflare.com/) dashboard.
+4.  **Optional: GitHub Actions Deploy**:
+    *   Set repository secrets:
+        *   `CLOUDFLARE_API_TOKEN`
+        *   `CLOUDFLARE_ACCOUNT_ID`
+        *   `WEBHOOK_URL` (required)
+        *   `FORWARD_DOMAINS` (optional)
+        *   `FORWARD_EMAIL` (optional)
+    *   Pushing changes under `worker/` will trigger `.github/workflows/worker-deploy.yml`.
+    *   The workflow syncs the listed secrets on deploy so values stay consistent across redeploys.
 
-Dispoflare uses [Zero Trust Access](https://www.cloudflare.com/products/zero-trust/access/) to handle user authentication.
-It assumes that your users will register with another identity provider (Zero Trust supports [many providers](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/) or your custom one that implements [Generic SAML 2.0](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/generic-saml/)).
+## 🛠️ Local Development
 
-## Development & Contributions
+1.  **Install Dependencies**:
+    ```bash
+    npm install
+    ```
 
-### Codespaces
+2.  **Environment Setup**:
+    Create `.env.local` and add your MongoDB credentials:
+    ```env
+    MONGODB_URI="your-connection-string"
+    MONGODB_DB="vaultmail"
+    # Optional: enable Google AdSense auto ads
+    NEXT_PUBLIC_ADSENSE_CLIENT_ID="ca-pub-xxxxxxxxxxxxxxxx"
+    ```
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=586503021)
+3.  **Run Development Server**:
+    ```bash
+    npm run dev
+    ```
 
-This repository is ready for [Development Containers](https://containers.dev/).
-Click the badge above to create a codespace for this repository and start making and submitting changes.
+## 📚 API Documentation (Temporary Email)
 
-### Local
+### 1) Fetch Inbox
 
-- Run `npm i` in your terminal to install all dependencies
-- Run `npm run start` in your terminal to start a development server
-- Open a browser tab at http://localhost:8787/ to see your worker in action
+Ambil daftar email untuk alamat sementara.
 
-### Cloudflare bindings
+**Endpoint**
+```
+GET /api/inbox?address=nama@domain.com
+```
 
-- `wrangler.jsonc` uses placeholder values for the `KV_SETTINGS` namespace so the project can validate locally.
-- Before a real deploy, create or reuse a Cloudflare KV namespace and replace both `kv_namespaces[].id` and `kv_namespaces[].preview_id` with your actual namespace IDs.
+**Response**
+```json
+{
+  "emails": [
+    {
+      "id": "uuid",
+      "from": "sender@example.com",
+      "to": "nama@domain.com",
+      "subject": "Hello",
+      "text": "Plain text",
+      "html": "<p>Plain text</p>",
+      "attachments": [],
+      "receivedAt": "2025-01-01T00:00:00.000Z",
+      "read": false
+    }
+  ]
+}
+```
 
-## License
+### 2) Webhook (Inbound Email)
 
-This project is licensed under [MIT License](LICENSE).
+Email routing service (Cloudflare/Mailgun) mengirim email ke endpoint ini.
+
+**Endpoint**
+```
+POST /api/webhook
+```
+
+**JSON Body Example**
+```json
+{
+  "from": "sender@example.com",
+  "to": "nama@domain.com",
+  "subject": "Hello",
+  "text": "Plain text message",
+  "html": "<p>Plain text message</p>",
+  "attachments": []
+}
+```
+
+**Response**
+```json
+{ "success": true, "id": "uuid" }
+```
+
+### 3) Download Email / Attachment
+
+**Endpoint**
+```
+GET /api/download?address=nama@domain.com&emailId=uuid&type=email
+GET /api/download?address=nama@domain.com&emailId=uuid&type=attachment&index=0
+```
+
+### 4) Retention Settings (Read Only)
+
+**Endpoint**
+```
+GET /api/retention
+```
+
+**Response**
+```json
+{
+  "seconds": 86400,
+  "updatedAt": "2025-01-01T00:00:00.000Z"
+}
+```
+
+## 📜 License
+
+MIT License. Feel free to fork and deploy your own private email shield.
