@@ -41,11 +41,15 @@ export async function POST(request: Request) {
   await storage.expire(key, maxAge);
 
   const response = NextResponse.json({ success: true });
+  const forwardedProto = request.headers.get('x-forwarded-proto');
+  const isHttps =
+    forwardedProto === 'https' || new URL(request.url).protocol === 'https:';
   response.cookies.set({
     name: ADMIN_SESSION_COOKIE,
     value: token,
     httpOnly: true,
     sameSite: 'lax',
+    secure: isHttps,
     path: '/',
     maxAge
   });

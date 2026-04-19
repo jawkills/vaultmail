@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getStoredDomainExpiration, refreshDomainExpiration } from '@/lib/domain-expiration';
 
+export const dynamic = 'force-dynamic';
+
 const MAX_AGE_HOURS = 24;
 
 export async function GET(req: Request) {

@@ -1,89 +1,132 @@
-# Dispo<em>flare</em>
+# Vaultmail
 
-> 📧 Disposable email addresses on the fly powered by Cloudflare
+Operator deployment notes for this worktree.
 
-## Features
+This repository is a `vaultmail` import targeted at Vercel. It is not the original Dispoflare Cloudflare Pages and KV deployment.
 
-- ➕ Generate new email addresses at any time (via [Email Router](https://developers.cloudflare.com/email-routing/))
-  - 🔀 Random or user-defined username
-  - 🕵️ Use your own unique domain(s)
-- 📅 Handle expiration dates (via [Cron Triggers](https://developers.cloudflare.com/workers/platform/triggers/cron-triggers/))
-  - ⏲️ Custom deprecation period (via [Email Workers](https://developers.cloudflare.com/email-routing/email-workers/))
-  - 🗃️ Optional archived period with possible remediation
-  - 🗑️ Optional automatic clean up
+## Architecture
 
-## About
+- Main app: Next.js app deployed to Vercel
+- Database: MongoDB, required for app storage and admin settings
+- Inbound email: Cloudflare Email Routing -> Cloudflare Worker -> Vercel `POST /api/webhook`
+- Worker responsibility: parse inbound email, optionally forward a copy, then send normalized payloads to the Vercel webhook
 
-Dispoflare provides an easy and free way to generate custom disposable email addresses.  
-The app can be seen as an alternative to [Firefox Relay](https://relay.firefox.com/) with custom domains.
+If you deploy this as a Cloudflare Pages app, you will provision the wrong stack.
 
-Dispoflare app is levering Cloudflare products to host and manage the service:
+## Preserved Domains
 
-- Email routing: [Cloudflare Email Routing](https://www.cloudflare.com/products/email-routing/)
-- Static hosting: [Cloudflare Pages](https://pages.cloudflare.com/)
-- Backend functions: [Cloudflare Workers](https://workers.cloudflare.com/)
-- Authentication: [Cloudflare Access](https://www.cloudflare.com/products/zero-trust/access/)
+Keep these domains available in the Vaultmail deployment:
 
-## Getting started
+- `bukanrst.online`
+- `digitalinid.cloud`
+- `halimwin.my.id`
+- `bukanrst.my.id`
+- `antek2asing.web.id`
+- `akupunjing.my.id`
 
-### Requirements
+## What Must Exist Before Deploy
 
-> [!TIP]
-> Dispoflare is a full-stack app running on top of Cloudflare platform.
+- A Vercel project for the Next.js app
+- A MongoDB deployment reachable from Vercel
+- Cloudflare zones for the preserved domains
+- Cloudflare Email Routing enabled for those domains
+- A Cloudflare Worker deployed from `worker/` and wired to receive routed email
 
-We are of course assuming that you have:
+## Required Environment Values
 
-- A Cloudflare account (click [here](https://dash.cloudflare.com/sign-up) if you don't)
-- At least one [zone](https://www.cloudflare.com/learning/dns/glossary/dns-zone/) using Cloudflare.
-  If you don't have a zone, you can use [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/).
+### Vercel app
 
-All the used Cloudflare products offer a [free plan](https://www.cloudflare.com/plans/) that allows to try them for personal or hobby projects.
+Required:
 
-### Deploy
+- `MONGODB_URI`: MongoDB connection string
+- `MONGODB_DB`: database name, default example is `vaultmail`
+- `ADMIN_PASSWORD`: password for the admin login API
 
-> [!IMPORTANT]
-> Please pay attention to all the steps involved in the installation process.
+Recommended for production:
 
-> [!Note]
-> First deployment can be a bit tricky. If you face any problem, don't hesitate to open an issue.
+- `CRON_SECRET`: shared secret for calling `GET /api/cron/domain-expiration`
 
-[![Deploy to Cloudflare Pages](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/LeoColomb/dispoflare)
+Optional:
 
-- Authorize Workers to use your GitHub account.
-- Enter your **Account ID** (from the previous section) under the `CLOUDFLARE_ACCOUNT_ID` secret.
-- [Create an appropriate account token](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22email_routing_address%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22email_routing_rule%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22zone_settings%22%2C%22type%22%3A%22read%22%7D%5D&name=Dispoflare) (it will redirect you to a token template with all the required permissions pre-configured).  
-  Then enter the **API token** in the form under the `CLOUDFLARE_API_TOKEN` secret.
-- Press **Create and deploy**.
+- `ATTACHMENT_MAX_BYTES`: max stored attachment size in bytes, defaults to `2000000`
+- `NEXT_PUBLIC_ADSENSE_CLIENT_ID`: AdSense client ID if ads are enabled
+- `NEXT_PUBLIC_DEFAULT_LOCALE`: optional frontend locale override
 
-### Access Policy
+### Cloudflare Worker
 
-> [!WARNING]
-> Dispoflare has no user registration.
-> You may need to setup Access Policy in [Cloudflare's Zero Trust](https://one.dash.cloudflare.com/) dashboard.
+Required:
 
-Dispoflare uses [Zero Trust Access](https://www.cloudflare.com/products/zero-trust/access/) to handle user authentication.
-It assumes that your users will register with another identity provider (Zero Trust supports [many providers](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/) or your custom one that implements [Generic SAML 2.0](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/generic-saml/)).
+- `WEBHOOK_URL`: full Vercel webhook URL, for example `https://<your-app>.vercel.app/api/webhook`
+- `FORWARD_DOMAINS`: comma-separated allowlist of domains that should be accepted and optionally copied onward
 
-## Development & Contributions
+Optional:
 
-### Codespaces
+- `FORWARD_EMAIL`: if set, the worker forwards matching inbound messages to this mailbox before posting to the webhook
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=586503021)
+Suggested domain list for `FORWARD_DOMAINS`:
 
-This repository is ready for [Development Containers](https://containers.dev/).
-Click the badge above to create a codespace for this repository and start making and submitting changes.
+```text
+bukanrst.online,digitalinid.cloud,halimwin.my.id,bukanrst.my.id,antek2asing.web.id,akupunjing.my.id
+```
 
-### Local
+## Deployment Flow
 
-- Run `npm i` in your terminal to install all dependencies
-- Run `npm run start` in your terminal to start a development server
-- Open a browser tab at http://localhost:8787/ to see your worker in action
+Follow these steps in order.
 
-### Cloudflare bindings
+1. Create MongoDB.
+2. Create a database for Vaultmail, for example `vaultmail`.
+3. Create a database user and network access rules so the Vercel app can connect.
+4. In Vercel, create a new project from this repository root.
+5. Add the app environment variables in Vercel:
 
-- `wrangler.jsonc` uses placeholder values for the `KV_SETTINGS` namespace so the project can validate locally.
-- Before a real deploy, create or reuse a Cloudflare KV namespace and replace both `kv_namespaces[].id` and `kv_namespaces[].preview_id` with your actual namespace IDs.
+```text
+MONGODB_URI=<mongodb connection string>
+MONGODB_DB=vaultmail
+ADMIN_PASSWORD=<strong admin password>
+CRON_SECRET=<shared secret>
+ATTACHMENT_MAX_BYTES=2000000
+NEXT_PUBLIC_ADSENSE_CLIENT_ID=<optional>
+NEXT_PUBLIC_DEFAULT_LOCALE=<optional>
+```
 
-## License
+6. Deploy the app to Vercel.
+7. Confirm the deployed app is reachable and note the production URL.
+8. Deploy the Cloudflare Worker from `worker/`.
+9. In the worker environment, set:
 
-This project is licensed under [MIT License](LICENSE).
+```text
+WEBHOOK_URL=https://<your-app>.vercel.app/api/webhook
+FORWARD_DOMAINS=bukanrst.online,digitalinid.cloud,halimwin.my.id,bukanrst.my.id,antek2asing.web.id,akupunjing.my.id
+FORWARD_EMAIL=<optional mailbox for copies>
+```
+
+10. For each preserved domain, enable Cloudflare Email Routing and point routing rules at the deployed worker.
+11. Ensure inbound mail for each domain reaches the worker rather than an old Dispoflare target.
+12. Open the Vaultmail admin UI and seed the managed domain configuration with the preserved domains listed above.
+13. Send a test email to one inbox on each domain.
+14. Verify the request reaches the Vercel webhook and the inbox appears in the app.
+15. If you use the domain expiration cron endpoint, call `GET /api/cron/domain-expiration` with header `x-cron-secret: <CRON_SECRET>` from your scheduler.
+
+## Post-Deploy Operator Checks
+
+- App loads from Vercel, not Cloudflare Pages
+- Admin login works with `ADMIN_PASSWORD`
+- MongoDB is connected and inbox data persists
+- Worker can post successfully to `/api/webhook`
+- Cloudflare Email Routing is enabled for all preserved domains
+- Managed domains in admin settings match the preserved domain list
+
+## Local Notes
+
+- App development: `npm install` then `npm run dev`
+- App production build check: `npm run build`
+- Worker deploy: run Wrangler commands from `worker/`
+
+## Important Correction
+
+This README intentionally replaces the stale Dispoflare instructions. This worktree should not be deployed as:
+
+- Cloudflare Pages frontend
+- Cloudflare KV-backed Dispoflare app
+
+The correct production shape here is Vercel + MongoDB + Cloudflare Email Routing worker forwarding into the Vercel webhook.
