@@ -178,7 +178,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
                           {t.menuTools}
                         </a>
                         <a
-                          href="https://github.com/yasirarism"
+                          href="https://github.com/jawkills"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/80 transition-colors hover:bg-white/10"
@@ -236,7 +236,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
       </div>
 
       <footer className="border-t border-white/5 py-8 mt-12 text-center text-muted-foreground text-sm">
-        <p>© 2026 {resolvedAppName}. Modified with ❤️ by Yasir</p>
+        <p>© 2026 {resolvedAppName}. Modified with ❤️ by Jawkills</p>
       </footer>
     </main>
   );
