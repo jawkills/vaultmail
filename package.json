@@ -6,7 +6,7 @@
   "scripts": {
     "build": "react-router build",
     "start": "react-router dev",
-    "deploy": "wrangler deploy",
+    "deploy": "npm run build && wrangler deploy --config ./build/server/wrangler.json",
     "format:check": "prettier --check .",
     "lint": "prettier --check .",
     "format": "prettier --write .",
